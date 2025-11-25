@@ -1,0 +1,90 @@
+From 4ba1a80ca89c3283a7141fd665d5add69f0fc9ea Mon Sep 17 00:00:00 2001
+From: Dominik Haller <d.haller@phytec.de>
+Date: Tue, 25 Nov 2025 09:48:03 -0800
+Subject: [PATCH] board: phytec: am62lx-phyflex: Use TI env for armbian
+
+Signed-off-by: Dominik Haller <d.haller@phytec.de>
+---
+ .../am62lx_phyflex_fpsc_g.env                 | 48 +++++++------------
+ configs/am62lx_phyflex_fpsc_g_defconfig       |  3 +-
+ 2 files changed, 19 insertions(+), 32 deletions(-)
+
+diff --git a/board/phytec/am62lx-phyflex-fpsc-g/am62lx_phyflex_fpsc_g.env b/board/phytec/am62lx-phyflex-fpsc-g/am62lx_phyflex_fpsc_g.env
+index d7a7fdd7d42a..eec73c3916e3 100644
+--- a/board/phytec/am62lx-phyflex-fpsc-g/am62lx_phyflex_fpsc_g.env
++++ b/board/phytec/am62lx-phyflex-fpsc-g/am62lx_phyflex_fpsc_g.env
+@@ -1,3 +1,7 @@
++#include <env/ti/ti_common.env>
++#include <env/ti/mmc.env>
++#include <env/ti/k3_dfu.env>
++
+ /*
+  * Since 0x80200000 is the load address for OPTEE, in order to avoid
+  * potentially overwriting it with u-boot.img which has the default
+@@ -5,35 +9,19 @@
+  * change the load address of u-boot.img to 0x83000000.
+  */
+ dfu_alt_info_ram=
+-	tispl.bin ram 0x80080000 0x200000;
+-	u-boot.img ram 0x83000000 0x400000
+-
+-fdtaddr=0x88000000
+-loadaddr=0x82000000
+-scriptaddr=0x89100000
+-fdt_addr_r=0x88000000
+-kernel_addr_r=0x82000000
+-ramdisk_addr_r=0x88080000
+-fdtoverlay_addr_r=0x89000000
+-bootenv_addr_r=0x8A000000
+-fit_addr_r=0x90000000
++        tispl.bin ram 0x80080000 0x200000;
++        u-boot.img ram 0x83000000 0x400000
+ 
+-fdtfile=CONFIG_DEFAULT_FDT_FILE
+-mmcdev=1
+-mmcroot=2
+-mmcpart=1
++name_kern=Image
+ console=ttyS3,115200n8
+-earlycon=ns16550a,mmio32,0x02800000
+-
+-get_cmd=tftp
+-
+-spi_fdt_addr=0x700000
+-spi_image_addr=0x800000
+-spi_ramdisk_addr=0x2200000
+-
+-#ifdef CONFIG_BOOTMETH_RAUC
+-bootmeths=rauc script efi extlinux pxe
+-#else
+-bootmeths=script efi extlinux pxe
+-#endif
+-boot_targets=mmc1 mmc0 spi_flash dhcp
++args_all=setenv optargs ${optargs} earlycon=ns16550a,mmio32,0x02800000
++        ${mtdparts}
++run_kern=booti ${loadaddr} ${rd_spec} ${fdtaddr}
++boot_targets=mmc0 mmc1
++boot=mmc
++mmcdev=1
++bootpart=1:2
++bootdir=
++rd_spec=-
++fdtaddr=0x84000000
++fdtfile=CONFIG_DEFAULT_FDT_FILE
+diff --git a/configs/am62lx_phyflex_fpsc_g_defconfig b/configs/am62lx_phyflex_fpsc_g_defconfig
+index 2bf05969bec4..9aaeb61e04df 100644
+--- a/configs/am62lx_phyflex_fpsc_g_defconfig
++++ b/configs/am62lx_phyflex_fpsc_g_defconfig
+@@ -46,8 +46,7 @@ CONFIG_SPL_LOAD_FIT=y
+ CONFIG_SPL_LOAD_FIT_ADDRESS=0x83000000
+ CONFIG_BOOTSTD_FULL=y
+ CONFIG_OF_BOARD_SETUP=y
+-CONFIG_BOOTCOMMAND="bootflow scan -lb"
+-CONFIG_DEFAULT_FDT_FILE="oftree"
++CONFIG_DEFAULT_FDT_FILE="ti/k3-am62l3-phyflex-libra-lvds-ac209.dtb"
+ CONFIG_BOARD_LATE_INIT=y
+ CONFIG_SPL_MAX_SIZE=0x58000
+ CONFIG_SPL_SYS_REPORT_STACK_F_USAGE=y
+-- 
+2.43.0
+
